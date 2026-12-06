@@ -16,6 +16,13 @@ global); GitHub Pages from `main`'s root; offline mock data, no API keys; her st
 
 Layout: By-Feature (four Areas: Overview, Markets, Intelligence, My Desk; files not moved yet, see `GLOSSARY.md`)
 
+## Formatting
+
+Every file you write or change is Prettier-formatted with its defaults (`.prettierrc.json` is `{}`, `.prettierignore`).
+The Husky pre-commit hook (on after `npm ci`) formats staged files through lint-staged; `npm run format:check` shows
+what's left. Never commit with `--no-verify`. `package.json` is dev tools only: nothing in it ships in the site, and a
+runtime package needs her OK.
+
 ## Agent skills
 
 Matt Pocock's skills come from the `mattpocock-skills` plugin (`claude-plugins-official`), turned on for every Claude Code session in this repo by `.claude/settings.json`; it updates itself.

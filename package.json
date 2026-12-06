@@ -1,0 +1,15 @@
+{
+  "name": "marketpulse",
+  "private": true,
+  "description": "Dev tools only (formatting and the pre-commit hook); nothing here ships in the site.",
+  "scripts": {
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "husky": "9.1.7",
+    "lint-staged": "17.6.3",
+    "prettier": "3.10.2"
+  }
+}
