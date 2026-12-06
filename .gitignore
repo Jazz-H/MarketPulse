@@ -5,7 +5,7 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Node (only if tooling is added later)
+# Node (dev-only formatting tools)
 node_modules/
 npm-debug.log*
 

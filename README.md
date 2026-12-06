@@ -92,8 +92,12 @@ marketpulse/
 │       ├── utils.js           # Formatting, SVG charts (sparkline/gauge/donut/meter), store
 │       ├── app.js             # Module registry, router, tape, search, detail drawer
 │       └── modules/           # One file per dashboard module (13)
-└── docs/
-    └── PROJECT_BLUEPRINT.md    # Original requirements + build notes
+├── docs/
+│   ├── PROJECT_BLUEPRINT.md   # Original requirements + build notes
+│   └── agents/                # How coding agents use issues, labels and domain docs
+├── CLAUDE.md                  # Purpose & direction, Layout, rules for coding agents
+├── GLOSSARY.md                # Areas and domain terms
+└── package.json               # Dev tools only (Prettier, Husky, lint-staged); nothing ships
 ```
 
 Each module is a small self-contained file that calls `MP.registerModule({...})`
@@ -131,7 +135,8 @@ active source.
 
 ## Tech notes
 
-- **No dependencies, no build.** Plain scripts loaded in order; a small `MP.*`
+- **No runtime dependencies, no build.** (`package.json` holds dev-only formatting
+  tools.) Plain scripts loaded in order; a small `MP.*`
   global namespace ties it together.
 - **Deterministic mock data.** Sparklines and price histories are generated from
   a seeded PRNG so shapes stay stable across renders instead of flickering.
