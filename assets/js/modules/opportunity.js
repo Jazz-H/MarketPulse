@@ -1,4 +1,5 @@
-/* Opportunity Radar — ranked ideas from a transparent composite score. */
+/* Opportunity Radar — stocks ranked by a transparent composite score.
+ * It describes the ranking; it never recommends (no picks, CLAUDE.md). */
 (function (global) {
   "use strict";
   const MP = global.MP;
@@ -9,7 +10,7 @@
     title: "Opportunity Radar",
     icon: "🎯",
     subtitle:
-      "A ranked shortlist scored on momentum, valuation and news sentiment. Illustrative, not advice.",
+      "The stocks with the highest Opportunity Score, ranked by these signals: momentum, valuation and news sentiment. Illustrative mock data; not picks or advice.",
     render(root, ctx) {
       const ops = MP.data.opportunities();
       const maxScore =

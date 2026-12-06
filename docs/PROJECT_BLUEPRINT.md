@@ -27,12 +27,12 @@ stays trivially hackable.
 6. **News Intelligence** — sentiment-tagged headline feed, filterable.
 7. **Sentiment Engine** — fear/greed gauge blended from news, breadth, VIX;
    per-ticker sentiment leaderboard.
-8. **Opportunity Radar** — ranked ideas from a transparent composite score.
+8. **Opportunity Radar** — stocks ranked by a transparent composite score (describes, never recommends).
 9. **Risk Radar** — elevated-risk names with human-readable flags.
 10. **Relationship Mapping** — correlation web across the leaders.
 11. **Watchlist** — persistent, editable tracked list.
 12. **Portfolio Simulator** — paper trading with P&L and allocation.
-13. **AI Assistant** — rule-based analyst answering over the dataset, offline.
+13. **AI Assistant** — rule-based analyst answering over the dataset, offline. A buy, sell or pick question gets no picks: it says so and describes the Opportunity Radar's signals.
 
 ## Architecture
 

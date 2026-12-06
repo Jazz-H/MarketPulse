@@ -49,7 +49,7 @@ _Avoid_: fear/greed index, mood score
 
 **Opportunity Score**:
 A transparent ranking number for a stock, combining momentum, valuation and news sentiment; illustrative, never a pick.
-_Avoid_: buy signal, rating, recommendation
+_Avoid_: buy signal, rating, recommendation, idea, top pick
 
 **Risk Flag**:
 A plain-words reason a stock looks elevated-risk (high beta, stretched valuation, sharp drawdown, negative news).
