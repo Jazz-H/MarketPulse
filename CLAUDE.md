@@ -1,13 +1,11 @@
 ## Purpose & direction
 
-> DRAFT: confirm
-
 **For:** Jazz only (the README names no other users): her own quick read on the stock market, in a browser.
 **Job:** a fast, single-page executive read on the market (what's moving, why, where the opportunities and risks
 sit), with a watchlist and a paper portfolio to track and simulate ideas.
 **Direction:** unknown beyond `docs/PROJECT_BLUEPRINT.md` "Possible next steps": a live data provider behind an
 API-key config, a real model behind the assistant, watchlist alerts and portfolio CSV export, historical charts in the
-detail drawer. How it relates to Jarvis's Markets page (`Jazz-H/Jarvis`): unknown.
+detail drawer. It stays separate from Jarvis's Markets page (`Jazz-H/Jarvis`).
 **Never:** buy/sell picks or advice about her real money; real trades (the Portfolio Simulator is pretend money only,
 no broker); demo figures passed off as real (mock data stays labelled "not investment advice").
 **Constraints:** a zero-dependency, zero-build static site (plain HTML, CSS and scripts loaded in order under the `MP`
