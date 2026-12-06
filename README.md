@@ -27,12 +27,12 @@ the data layer is designed to be swapped for a live provider later (see
 | 5   | **Theme Investing**      | Curated baskets (AI, semis, cloud, energy…) with member breakdowns          |
 | 6   | **News Skimmer**         | Sentiment-tagged headline feed, filterable by tone and ticker               |
 | 7   | **Sentiment Engine**     | Fear/greed gauge blended from news, breadth and volatility                  |
-| 8   | **Opportunity Radar**    | Ranked ideas from a transparent momentum + value + sentiment score          |
+| 8   | **Opportunity Radar**    | Stocks ranked by momentum + value + sentiment signals; describes, no picks  |
 | 9   | **Risk Radar**           | Elevated-risk names flagged with human-readable reasons                     |
 | 10  | **Relationship Mapping** | Correlation web across the leaders; tightest pairs                          |
 | 11  | **Watchlist**            | A persistent, editable set of tracked tickers (saved in-browser)            |
 | 12  | **Portfolio Simulator**  | Paper portfolio with P&L, allocation donut and buy/sell trading             |
-| 13  | **AI Assistant**         | Rule-based analyst that answers over the live dataset — offline             |
+| 13  | **AI Assistant**         | Rule-based analyst over the dataset, offline; never gives buy/sell picks    |
 
 Extras: global ticker search, a shared stock **detail drawer**, a light/dark
 theme toggle, an index **ticker tape**, and a fully responsive layout.

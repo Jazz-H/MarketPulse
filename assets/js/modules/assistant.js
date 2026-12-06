@@ -154,9 +154,38 @@
     return out;
   }
 
+  // A question asking what to buy, sell or hold, or for picks or ideas.
+  // MarketPulse never gives picks (CLAUDE.md "Never"), so these get noPicks()
+  // before any other intent, even when a ticker is named. "sell-off" and
+  // "buyback" are market words, not requests, so they don't count.
+  const ASKS_FOR_PICK =
+    /\b(buy|buys|buying|sell(?!-?offs?\b)|sells|selling|picks?|ideas?|recommend\w*|should i (?:invest|own|hold|get|add|dump|short))\b/;
+
+  function noPicks() {
+    const tracked = MP.data.getStocks().length;
+    const shown = MP.data.opportunities().length;
+    return (
+      "MarketPulse doesn't give picks or tell you what to buy, sell or hold.<br><br>" +
+      'What the <a href="#/opportunity">Opportunity Radar</a> does: it ranks the ' +
+      shown +
+      " of the " +
+      tracked +
+      " tracked stocks with the highest Opportunity Score, by these signals:<br>" +
+      "• <b>Momentum</b>: today's % move, weighted 0.5<br>" +
+      "• <b>Valuation</b>: P/E against 30 (lower scores higher; no positive earnings counts as −0.5), weighted 2.0<br>" +
+      "• <b>News sentiment</b>: the tone of recent headlines, −1 to 1, weighted 1.5<br>" +
+      "Its tags say which signals were strong (up over 1.5% today, P/E under 24, news sentiment over 0.4, mega-cap). " +
+      "The ranking is arithmetic on those inputs, not a recommendation." +
+      '<br><span class="mini-note">Illustrative mock data, not live prices. Not investment advice.</span>'
+    );
+  }
+
   function answer(q, ctx) {
     const ql = q.toLowerCase();
     const syms = tickersIn(q);
+
+    // Buy / sell / pick questions: say no picks, describe the Radar.
+    if (ASKS_FOR_PICK.test(ql)) return noPicks();
 
     // Compare two tickers
     if (/\b(compare|vs\.?|versus)\b/.test(ql) && syms.length >= 2) {
@@ -240,11 +269,11 @@
         "."
       );
     }
-    // Opportunities
-    if (/\b(opportunit|buy|idea|pick|undervalu|cheap|momentum)\b/.test(ql)) {
+    // Opportunities (buy / sell / pick questions were answered above)
+    if (/\b(opportunit|undervalu|cheap|momentum)\b/.test(ql)) {
       const ops = MP.data.opportunities().slice(0, 4);
       return (
-        "Top ideas on the Opportunity Radar right now:<br>" +
+        "Highest Opportunity Scores on the Radar right now (ranked by momentum, valuation and news sentiment):<br>" +
         ops
           .map(
             (o, i) =>

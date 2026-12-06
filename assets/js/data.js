@@ -854,11 +854,11 @@
         sentiScore * 1.5
       ).toFixed(2);
       const reasons = [];
-      if (momentum > 1.5) reasons.push("Strong upside momentum");
-      if (valueBias > 0.2) reasons.push("Attractive valuation vs. peers");
+      if (momentum > 1.5) reasons.push("Up over 1.5% today");
+      if (valueBias > 0.2) reasons.push("P/E under 24");
       if (sentiScore > 0.4) reasons.push("Positive news sentiment");
-      if (s.mag7) reasons.push("Mega-cap liquidity");
-      if (!reasons.length) reasons.push("Steady, in-line performance");
+      if (s.mag7) reasons.push("Mega-cap");
+      if (!reasons.length) reasons.push("No strong signal");
       return {
         symbol: s.symbol,
         name: s.name,
