@@ -1,0 +1,4 @@
+# The one-time Prettier reformat (Dec 6): git blame skips it.
+7d1ec58603f582c7de74419daf44ea48668155a0
+# The formatter setup, whose hook also reformatted README.md and CLAUDE.md (Dec 6).
+5ccdc236512db5c9d2677d88bc9932a73b0032d8
