@@ -848,6 +848,12 @@
       const momentum = s.changePct; // proxy for near-term momentum
       const valueBias = s.pe > 0 ? Math.max(-1.5, (30 - s.pe) / 30) : -0.5; // cheaper = higher
       const sentiScore = senti[s.symbol] || 0;
+      // Each signal's points, as the score adds them up.
+      const parts = {
+        momentum: +(momentum * 0.5).toFixed(2),
+        valuation: +(valueBias * 2.0).toFixed(2),
+        sentiment: +(sentiScore * 1.5).toFixed(2),
+      };
       const score = +(
         momentum * 0.5 +
         valueBias * 2.0 +
@@ -866,6 +872,7 @@
         price: s.price,
         changePct: s.changePct,
         score,
+        parts,
         reasons,
       };
     })

@@ -106,6 +106,28 @@ test("Avoid answer explains the Risk Radar's signals and weights", () => {
   assert.match(a, /not investment advice/i);
 });
 
+for (const q of ["Any momentum?", "What's cheap?", "Undervalued stocks"]) {
+  test(`"${q}" shows the scores as data with the mock-data line`, () => {
+    const a = answer(q);
+    assert.match(a, /Highest Opportunity Scores/);
+    assert.match(a, /momentum [+-]?\d/);
+    assert.match(a, /valuation [+-]?\d/);
+    assert.match(a, /sentiment [+-]?\d/);
+    assert.ok(a.includes(MP.assistant.SCORES_NOTE));
+    assert.equal(
+      MP.assistant.SCORES_NOTE,
+      "Illustrative mock data, not a pick or advice.",
+    );
+  });
+}
+
+test("Score parts add up to the score", () => {
+  for (const o of MP.data.opportunities()) {
+    const sum = o.parts.momentum + o.parts.valuation + o.parts.sentiment;
+    assert.ok(Math.abs(sum - o.score) < 0.02, o.symbol);
+  }
+});
+
 test("Buy questions still get the no-picks answer", () => {
   const a = answer("Should I buy NVDA?");
   assert.match(a, /doesn't give picks/);

@@ -228,6 +228,9 @@
     );
   }
 
+  // The line under the ranked Opportunity Scores (smoke-checked in tests/).
+  const SCORES_NOTE = "Illustrative mock data, not a pick or advice.";
+
   const FALLBACK = "I'm not sure how to answer that yet";
 
   function answer(q, ctx) {
@@ -313,8 +316,8 @@
     }
     // Opportunities: what the Opportunity Radar ranks, no tickers.
     if (/\bopportunit\w*/.test(qn)) return NO_PICKS + opportunityRadar();
-    // Momentum / value: the Radar's scores, as facts (buy / sell / pick
-    // questions were answered above).
+    // Momentum / value: the Radar's scores as data, each with its signal
+    // points (buy / sell / pick questions were answered above).
     if (/\b(undervalu\w*|cheap\w*|momentum)\b/.test(qn)) {
       const ops = MP.data.opportunities().slice(0, 4);
       return (
@@ -326,13 +329,18 @@
               1 +
               ". " +
               link(o.symbol) +
-              " — score " +
-              fmt.num(o.score, 1) +
-              " · " +
-              o.reasons[0],
+              " score " +
+              fmt.num(o.score, 2) +
+              " = momentum " +
+              fmt.signed(o.parts.momentum) +
+              ", valuation " +
+              fmt.signed(o.parts.valuation) +
+              ", sentiment " +
+              fmt.signed(o.parts.sentiment),
           )
           .join("<br>") +
-        '<br><span class="mini-note">Illustrative scoring, not investment advice.</span>'
+        "<br>" +
+        SCORES_NOTE
       );
     }
     // Risk: what the Risk Radar flags and how, no tickers.
@@ -454,5 +462,5 @@
     );
   }
 
-  MP.assistant = { SUGGESTIONS, FALLBACK, answer };
+  MP.assistant = { SUGGESTIONS, FALLBACK, SCORES_NOTE, answer };
 })(typeof window !== "undefined" ? window : this);
