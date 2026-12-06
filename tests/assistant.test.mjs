@@ -16,12 +16,12 @@ const load = (ctx, file) =>
 function loadAssistant() {
   const ctx = vm.createContext({ console, location: { hash: "" } });
   ctx.window = ctx;
-  load(ctx, "assets/js/data.js");
-  load(ctx, "assets/js/utils.js");
+  load(ctx, "assets/js/shared/data.js");
+  load(ctx, "assets/js/shared/utils.js");
   // The app shell needs a DOM; the Assistant only needs these two from it.
   ctx.MP.registerModule = () => {};
   ctx.MP.watchlist = { list: () => ["AAPL", "NVDA"] };
-  load(ctx, "assets/js/modules/assistant.js");
+  load(ctx, "assets/js/features/my-desk/assistant.js");
   return ctx.MP;
 }
 

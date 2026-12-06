@@ -6,16 +6,24 @@ A single-page stock-intelligence dashboard: an executive read on the market, bui
 
 **Overview**:
 The **Area** that gives the day's read at a glance: the **Executive Summary** and the market overview.
+Its **Modules** live in `assets/js/features/overview/` (`summary.js`, `overview.js`).
 
 **Markets**:
 The **Area** that lists what is tracked: the **Universe**, the **Magnificent 7** and the **Themes**.
+Its **Modules** live in `assets/js/features/markets/` (`stocks.js`, `mag7.js`, `themes.js`).
 
 **Intelligence**:
 The **Area** that interprets the market: news, the **Sentiment Score**, the **Opportunity Score**, **Risk Flags** and
 relationships between stocks.
+Its **Modules** live in `assets/js/features/intelligence/` (`news.js`, `sentiment.js`, `opportunity.js`, `risk.js`, `relationships.js`).
 
 **My Desk**:
 The **Area** that holds her own things: the **Watchlist**, the **Paper Portfolio** and the **Assistant**.
+Its **Modules** live in `assets/js/features/my-desk/` (`watchlist.js`, `portfolio.js`, `assistant.js`).
+
+Code two or more Areas use (the **Provider** in `data.js`, `utils.js`, the shell in `app.js`) lives in
+`assets/js/shared/`. Scripts load in a fixed order from `index.html`; `stocks.js` (Markets) defines `MP.ui.stockTable`,
+so it must load before `mag7.js` and `watchlist.js`.
 
 ## Language
 

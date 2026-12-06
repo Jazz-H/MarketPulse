@@ -48,7 +48,8 @@ utils.js  →  formatting helpers, tiny SVG chart builders (sparkline, gauge,
 app.js    →  module registry, hash router, index ticker tape, global search,
              shared stock detail drawer, theme + mobile chrome.
 
-modules/  →  one file per module; each self-registers via MP.registerModule().
+features/<area>/  →  one file per module; each self-registers via MP.registerModule().
+             (data.js, utils.js and app.js live in shared/.)
 ```
 
 ### Data-layer contract
