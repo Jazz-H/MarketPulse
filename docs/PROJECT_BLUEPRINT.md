@@ -28,11 +28,11 @@ stays trivially hackable.
 7. **Sentiment Engine** — fear/greed gauge blended from news, breadth, VIX;
    per-ticker sentiment leaderboard.
 8. **Opportunity Radar** — stocks ranked by a transparent composite score (describes, never recommends).
-9. **Risk Radar** — elevated-risk names with human-readable flags.
+9. **Risk Radar** — stocks flagged by transparent risk signals, each flag saying which signal fired (describes, never says what to sell or avoid).
 10. **Relationship Mapping** — correlation web across the leaders.
 11. **Watchlist** — persistent, editable tracked list.
 12. **Portfolio Simulator** — paper trading with P&L and allocation.
-13. **AI Assistant** — rule-based analyst answering over the dataset, offline. A buy, sell or pick question gets no picks: it says so and describes the Opportunity Radar's signals.
+13. **AI Assistant** — rule-based analyst answering over the dataset, offline. A buy or pick question gets no picks: it says so and describes the Opportunity Radar's signals; a sell or avoid question does the same with the Risk Radar's signals and points, and so do plain opportunity and risk questions. Words match in singular or plural, and `npm test` checks every suggestion chip gets a real answer.
 
 ## Architecture
 
@@ -64,8 +64,9 @@ mock.
 
 - **Sentiment** = 0.40·news-tone + 0.35·breadth + 0.25·volatility (VIX), clamped.
 - **Opportunity score** = 0.5·momentum + 2.0·value-bias + 1.5·news-sentiment.
-- **Risk level** = additive flags for high beta, no/《stretched》 earnings, sharp
-  drawdowns and negative news flow.
+- **Risk level** = points per signal: beta 1.6+ (+2) or 1.25 to 1.6 (+1); no
+  positive earnings (+2) or P/E over 55 (+1); down 1.5%+ today (+1); news
+  sentiment −0.4 or lower (+1). High is 3+, Moderate 2, Low 1.
 
 All inputs are shown in the UI so the reasoning is auditable rather than a black
 box.

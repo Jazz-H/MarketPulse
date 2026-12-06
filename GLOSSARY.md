@@ -52,8 +52,10 @@ A transparent ranking number for a stock, combining momentum, valuation and news
 _Avoid_: buy signal, rating, recommendation, idea, top pick
 
 **Risk Flag**:
-A plain-words reason a stock looks elevated-risk (high beta, stretched valuation, sharp drawdown, negative news).
-_Avoid_: warning, alert
+A plain-words note of which risk signal fired for a stock ("Beta 1.6 or higher", "P/E over 55", "Down 1.5% or more today",
+"News sentiment −0.4 or lower"); each adds points to its risk level (High, Moderate, Low). It describes, never says what
+to sell or avoid.
+_Avoid_: warning, alert, red flag
 
 **Executive Summary**:
 The narrated digest of the day built from the other readings.
@@ -68,5 +70,6 @@ Pretend cash and holdings in the Portfolio Simulator; never real money or real t
 _Avoid_: portfolio (alone), account
 
 **Assistant**:
-The rule-based analyst that answers questions from the **Provider**'s data, offline.
+The rule-based analyst that answers questions from the **Provider**'s data, offline. Every built-in suggestion chip gets
+a real answer (`npm test`); buy, sell, avoid and opportunity questions name no stocks and describe a radar's signals.
 _Avoid_: AI, chatbot, Jarvis

@@ -154,18 +154,44 @@
     return out;
   }
 
-  // A question asking what to buy, sell or hold, or for picks or ideas.
-  // MarketPulse never gives picks (CLAUDE.md "Never"), so these get noPicks()
-  // before any other intent, even when a ticker is named. "sell-off" and
-  // "buyback" are market words, not requests, so they don't count.
-  const ASKS_FOR_PICK =
-    /\b(buy|buys|buying|sell(?!-?offs?\b)|sells|selling|picks?|ideas?|recommend\w*|should i (?:invest|own|hold|get|add|dump|short))\b/;
+  // Questions are matched on their words with simple plurals folded to the
+  // singular ("gainers" -> "gainer", "opportunities" -> "opportunity"), so a
+  // rule written for one form answers the other too.
+  const KEEP_S = new Set(["news", "this", "was", "has", "does", "its", "plus"]);
+  function stem(w) {
+    if (w.length <= 3 || KEEP_S.has(w)) return w;
+    if (/ies$/.test(w)) return w.slice(0, -3) + "y";
+    if (/(ss|us|is)$/.test(w)) return w;
+    if (/(sses|xes|ches|shes)$/.test(w)) return w.slice(0, -2);
+    if (/s$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function normalize(q) {
+    return q.toLowerCase().replace(/[a-z]+/g, stem);
+  }
 
-  function noPicks() {
+  // A question asking what to sell, short or avoid. MarketPulse never gives
+  // picks (CLAUDE.md "Never"), so these get riskRadar() with no tickers before
+  // any other intent, even when a ticker is named. "sell-off" is a market
+  // word, not a request, so it doesn't count.
+  const ASKS_TO_AVOID =
+    /\b(sell(?!-?offs?\b)|sells|selling|avoid\w*|stay(?:ing)? away|steer(?:ing)? clear|dump\w*|short(?:ing)?\b(?!-)|get out of|bail on|ditch)/;
+
+  // A question asking what to buy or hold, or for picks or ideas: these get
+  // opportunityRadar() with no tickers, as above. "buyback" doesn't count.
+  const ASKS_FOR_PICK =
+    /\b(buy|buys|buying|picks?|ideas?|recommend\w*|should i (?:invest|own|hold|get|add))\b/;
+
+  const NO_PICKS =
+    "MarketPulse doesn't give picks or tell you what to buy, sell or hold.<br><br>";
+  const MOCK_NOTE =
+    '<br><span class="mini-note">Illustrative mock data, not live prices. Not investment advice.</span>';
+
+  // What the Opportunity Radar ranks and by which signals; names no stocks.
+  function opportunityRadar() {
     const tracked = MP.data.getStocks().length;
     const shown = MP.data.opportunities().length;
     return (
-      "MarketPulse doesn't give picks or tell you what to buy, sell or hold.<br><br>" +
       'What the <a href="#/opportunity">Opportunity Radar</a> does: it ranks the ' +
       shown +
       " of the " +
@@ -176,16 +202,46 @@
       "• <b>News sentiment</b>: the tone of recent headlines, −1 to 1, weighted 1.5<br>" +
       "Its tags say which signals were strong (up over 1.5% today, P/E under 24, news sentiment over 0.4, mega-cap). " +
       "The ranking is arithmetic on those inputs, not a recommendation." +
-      '<br><span class="mini-note">Illustrative mock data, not live prices. Not investment advice.</span>'
+      MOCK_NOTE
     );
   }
 
+  // What the Risk Radar flags and how each signal adds to a risk level
+  // (the points are data.js risks()'s); names no stocks.
+  function riskRadar() {
+    const flagged = MP.data.risks();
+    const high = flagged.filter((r) => r.level >= 3).length;
+    return (
+      'What the <a href="#/risk">Risk Radar</a> does: it flags ' +
+      flagged.length +
+      " of the " +
+      MP.data.getStocks().length +
+      " tracked stocks (" +
+      high +
+      " at High) by these signals, each adding points to a risk level:<br>" +
+      "• <b>Beta</b>: 1.6 or higher +2, 1.25 to 1.6 +1<br>" +
+      "• <b>Earnings / valuation</b>: no positive earnings +2, P/E over 55 +1<br>" +
+      "• <b>Today's move</b>: down 1.5% or more +1<br>" +
+      "• <b>News sentiment</b>: −0.4 or lower +1<br>" +
+      "High is 3 points or more, Moderate 2, Low 1. The flags describe what the numbers show; they don't say what to sell or avoid." +
+      MOCK_NOTE
+    );
+  }
+
+  // The line under the ranked Opportunity Scores (smoke-checked in tests/).
+  const SCORES_NOTE = "Illustrative mock data, not a pick or advice.";
+
+  const FALLBACK = "I'm not sure how to answer that yet";
+
   function answer(q, ctx) {
     const ql = q.toLowerCase();
+    const qn = normalize(q);
     const syms = tickersIn(q);
 
-    // Buy / sell / pick questions: say no picks, describe the Radar.
-    if (ASKS_FOR_PICK.test(ql)) return noPicks();
+    // Sell / avoid questions: say no picks, describe the Risk Radar.
+    if (ASKS_TO_AVOID.test(ql)) return NO_PICKS + riskRadar();
+    // Buy / pick questions: say no picks, describe the Opportunity Radar.
+    if (ASKS_FOR_PICK.test(ql)) return NO_PICKS + opportunityRadar();
 
     // Compare two tickers
     if (/\b(compare|vs\.?|versus)\b/.test(ql) && syms.length >= 2) {
@@ -233,10 +289,71 @@
       return syms.map(stockBlurb).join("<br><br>");
     }
 
+    // Gainers / losers
+    if (
+      /\b(gainer|winner|top mover|biggest mover|up the most|best perform\w*|leading|leader)\b/.test(
+        qn,
+      )
+    ) {
+      const g = [...MP.data.getStocks()]
+        .sort((a, b) => b.changePct - a.changePct)
+        .slice(0, 5);
+      return (
+        "Top gainers today: " +
+        g.map((s) => link(s.symbol) + " " + fmt.pct(s.changePct)).join(", ") +
+        "."
+      );
+    }
+    if (/\b(loser|laggard|down the most|worst|falling|decliner)\b/.test(qn)) {
+      const l = [...MP.data.getStocks()]
+        .sort((a, b) => a.changePct - b.changePct)
+        .slice(0, 5);
+      return (
+        "Biggest laggards today: " +
+        l.map((s) => link(s.symbol) + " " + fmt.pct(s.changePct)).join(", ") +
+        "."
+      );
+    }
+    // Opportunities: what the Opportunity Radar ranks, no tickers.
+    if (/\bopportunit\w*/.test(qn)) return NO_PICKS + opportunityRadar();
+    // Momentum / value: the Radar's scores as data, each with its signal
+    // points (buy / sell / pick questions were answered above).
+    if (/\b(undervalu\w*|cheap\w*|momentum)\b/.test(qn)) {
+      const ops = MP.data.opportunities().slice(0, 4);
+      return (
+        "Highest Opportunity Scores on the Radar right now (ranked by momentum, valuation and news sentiment):<br>" +
+        ops
+          .map(
+            (o, i) =>
+              i +
+              1 +
+              ". " +
+              link(o.symbol) +
+              " score " +
+              fmt.num(o.score, 2) +
+              " = momentum " +
+              fmt.signed(o.parts.momentum) +
+              ", valuation " +
+              fmt.signed(o.parts.valuation) +
+              ", sentiment " +
+              fmt.signed(o.parts.sentiment),
+          )
+          .join("<br>") +
+        "<br>" +
+        SCORES_NOTE
+      );
+    }
+    // Risk: what the Risk Radar flags and how, no tickers.
+    if (
+      /\b(risk\w*|danger\w*|volatil\w*|fragil\w*|overvalu\w*|expensive)/.test(
+        qn,
+      )
+    )
+      return riskRadar();
     // Market overview / mood
     if (
-      /\b(market|overview|today|mood|how are things|how is it|indices|index)\b/.test(
-        ql,
+      /\b(market|overview|today|mood|how are thing|how is it|indic\w*|index)\b/.test(
+        qn,
       )
     ) {
       const ex = MP.data.executiveSummary();
@@ -250,7 +367,7 @@
       );
     }
     // Sentiment
-    if (/\b(sentiment|fear|greed|mood|bullish|bearish)\b/.test(ql)) {
+    if (/\b(sentiment|fear|greed|mood|bullish|bearish)\b/.test(qn)) {
       const s = MP.data.marketSentiment();
       const top = MP.data
         .tickerSentiment()
@@ -269,62 +386,8 @@
         "."
       );
     }
-    // Opportunities (buy / sell / pick questions were answered above)
-    if (/\b(opportunit|undervalu|cheap|momentum)\b/.test(ql)) {
-      const ops = MP.data.opportunities().slice(0, 4);
-      return (
-        "Highest Opportunity Scores on the Radar right now (ranked by momentum, valuation and news sentiment):<br>" +
-        ops
-          .map(
-            (o, i) =>
-              i +
-              1 +
-              ". " +
-              link(o.symbol) +
-              " — score " +
-              fmt.num(o.score, 1) +
-              " · " +
-              o.reasons[0],
-          )
-          .join("<br>") +
-        '<br><span class="mini-note">Illustrative scoring, not investment advice.</span>'
-      );
-    }
-    // Risk
-    if (
-      /\b(risk|risky|danger|volatil|fragile|avoid|overvalu|expensive)\b/.test(
-        ql,
-      )
-    ) {
-      const rk = MP.data.risks().slice(0, 4);
-      return (
-        "Highest-risk names flagged:<br>" +
-        rk.map((r) => link(r.symbol) + " — " + r.flags.join(", ")).join("<br>")
-      );
-    }
-    // Gainers / losers
-    if (/\b(gainer|winner|up the most|best perform|leading)\b/.test(ql)) {
-      const g = [...MP.data.getStocks()]
-        .sort((a, b) => b.changePct - a.changePct)
-        .slice(0, 5);
-      return (
-        "Top gainers today: " +
-        g.map((s) => link(s.symbol) + " " + fmt.pct(s.changePct)).join(", ") +
-        "."
-      );
-    }
-    if (/\b(loser|laggard|down the most|worst|falling)\b/.test(ql)) {
-      const l = [...MP.data.getStocks()]
-        .sort((a, b) => a.changePct - b.changePct)
-        .slice(0, 5);
-      return (
-        "Biggest laggards today: " +
-        l.map((s) => link(s.symbol) + " " + fmt.pct(s.changePct)).join(", ") +
-        "."
-      );
-    }
     // News
-    if (/\b(news|headline|happening|story)\b/.test(ql)) {
+    if (/\b(news|headline|happening|story)\b/.test(qn)) {
       let news = MP.data.getNews();
       if (syms.length)
         news = news.filter((n) => n.tickers.some((t) => syms.includes(t)));
@@ -348,7 +411,7 @@
       );
     }
     // Themes
-    if (/\b(theme|sector|ai|semis?|cloud|energy|fintech|health)\b/.test(ql)) {
+    if (/\b(theme|sector|ai|semi|cloud|energy|fintech|health\w*)\b/.test(qn)) {
       const themes = MP.data
         .getThemes()
         .slice()
@@ -370,7 +433,7 @@
       );
     }
     // Watchlist
-    if (/\b(watchlist|my list|tracking|watching)\b/.test(ql)) {
+    if (/\b(watchlist|my list|tracking|watching)\b/.test(qn)) {
       const wl = MP.watchlist.list();
       if (!wl.length)
         return "Your watchlist is empty. Add names from any detail panel or the Watchlist tab.";
@@ -388,11 +451,16 @@
         "</span>."
       );
     }
-    if (/\b(hi|hello|hey|help|what can you)\b/.test(ql)) {
+    if (/\b(hi|hello|hey|help|what can you)\b/.test(qn)) {
       return 'I can help with:<br>• A ticker — "Tell me about NVDA"<br>• The market — "How is the market?"<br>• "Sentiment", "Opportunities", "What\'s risky?"<br>• "Top gainers", "Compare AAPL and MSFT", "News on TSLA"';
     }
     // Fallback: if a ticker was mentioned, describe it; else help.
     if (syms.length) return syms.map(stockBlurb).join("<br><br>");
-    return "I'm not sure how to answer that yet, but I can talk about tickers, market mood, sentiment, opportunities, risk, news and themes. Try one of the suggestions below.";
+    return (
+      FALLBACK +
+      ", but I can talk about tickers, market mood, sentiment, opportunities, risk, news and themes. Try one of the suggestions below."
+    );
   }
+
+  MP.assistant = { SUGGESTIONS, FALLBACK, SCORES_NOTE, answer };
 })(typeof window !== "undefined" ? window : this);

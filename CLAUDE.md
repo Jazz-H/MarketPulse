@@ -21,6 +21,10 @@ The Husky pre-commit hook (on after `npm ci`) formats staged files through lint-
 what's left. Never commit with `--no-verify`. `package.json` is dev tools only: nothing in it ships in the site, and a
 runtime package needs her OK.
 
+`npm test` (Node's own test runner, no packages) runs the Assistant smoke check in `tests/`: every built-in suggestion
+chip gets a real answer, and buy, sell, avoid, opportunity and risk questions name no stocks. Run it after changing the
+Assistant or the radars.
+
 ## Agent skills
 
 Matt Pocock's skills come from the `mattpocock-skills` plugin (`claude-plugins-official`), turned on for every Claude Code session in this repo by `.claude/settings.json`; it updates itself.
