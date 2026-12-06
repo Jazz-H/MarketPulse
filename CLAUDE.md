@@ -1,0 +1,33 @@
+## Purpose & direction
+
+> DRAFT: confirm
+
+**For:** Jazz only (the README names no other users): her own quick read on the stock market, in a browser.
+**Job:** a fast, single-page executive read on the market (what's moving, why, where the opportunities and risks
+sit), with a watchlist and a paper portfolio to track and simulate ideas.
+**Direction:** unknown beyond `docs/PROJECT_BLUEPRINT.md` "Possible next steps": a live data provider behind an
+API-key config, a real model behind the assistant, watchlist alerts and portfolio CSV export, historical charts in the
+detail drawer. How it relates to Jarvis's Markets page (`Jazz-H/Jarvis`): unknown.
+**Never:** buy/sell picks or advice about her real money; real trades (the Portfolio Simulator is pretend money only,
+no broker); demo figures passed off as real (mock data stays labelled "not investment advice").
+**Constraints:** a zero-dependency, zero-build static site (plain HTML, CSS and scripts loaded in order under the `MP`
+global); GitHub Pages from `main`'s root; offline mock data, no API keys; her state only in this browser's
+`localStorage`.
+
+Layout: By-Feature (four Areas: Overview, Markets, Intelligence, My Desk; files not moved yet, see `GLOSSARY.md`)
+
+## Agent skills
+
+Matt Pocock's skills come from the `mattpocock-skills` plugin (`claude-plugins-official`), turned on for every Claude Code session in this repo by `.claude/settings.json`; it updates itself.
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues (gh CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, created only when a term or decision gets settled. See `docs/agents/domain.md`.
