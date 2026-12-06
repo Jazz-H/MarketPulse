@@ -3,7 +3,7 @@
  * Formatting helpers, tiny SVG chart builders, and a localStorage-backed store.
  */
 (function (global) {
-  'use strict';
+  "use strict";
   const MP = (global.MP = global.MP || {});
 
   /* ---- Formatting ------------------------------------------------------ */
@@ -11,39 +11,49 @@
     money(n, opts) {
       opts = opts || {};
       const d = opts.decimals == null ? 2 : opts.decimals;
-      return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+      return (
+        "$" +
+        Number(n).toLocaleString("en-US", {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d,
+        })
+      );
     },
     num(n, d) {
       d = d == null ? 2 : d;
-      return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+      return Number(n).toLocaleString("en-US", {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d,
+      });
     },
     pct(n, withSign) {
-      const s = (withSign !== false && n > 0 ? '+' : '') + Number(n).toFixed(2) + '%';
+      const s =
+        (withSign !== false && n > 0 ? "+" : "") + Number(n).toFixed(2) + "%";
       return s;
     },
     signed(n, d) {
       d = d == null ? 2 : d;
-      return (n > 0 ? '+' : '') + Number(n).toFixed(d);
+      return (n > 0 ? "+" : "") + Number(n).toFixed(d);
     },
     compact(n) {
       const abs = Math.abs(n);
-      if (abs >= 1e12) return (n / 1e12).toFixed(2) + 'T';
-      if (abs >= 1e9) return (n / 1e9).toFixed(2) + 'B';
-      if (abs >= 1e6) return (n / 1e6).toFixed(2) + 'M';
-      if (abs >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+      if (abs >= 1e12) return (n / 1e12).toFixed(2) + "T";
+      if (abs >= 1e9) return (n / 1e9).toFixed(2) + "B";
+      if (abs >= 1e6) return (n / 1e6).toFixed(2) + "M";
+      if (abs >= 1e3) return (n / 1e3).toFixed(1) + "K";
       return String(n);
     },
     ago(minutes) {
-      if (minutes < 60) return minutes + 'm ago';
+      if (minutes < 60) return minutes + "m ago";
       const h = Math.floor(minutes / 60);
       const m = minutes % 60;
-      return h + 'h' + (m ? ' ' + m + 'm' : '') + ' ago';
+      return h + "h" + (m ? " " + m + "m" : "") + " ago";
     },
     cls(n) {
-      return n > 0 ? 'up' : n < 0 ? 'down' : 'flat';
+      return n > 0 ? "up" : n < 0 ? "down" : "flat";
     },
     arrow(n) {
-      return n > 0 ? '▲' : n < 0 ? '▼' : '■';
+      return n > 0 ? "▲" : n < 0 ? "▼" : "■";
     },
   };
 
@@ -52,21 +62,32 @@
     const node = document.createElement(tag);
     if (attrs) {
       Object.keys(attrs).forEach((k) => {
-        if (k === 'class') node.className = attrs[k];
-        else if (k === 'html') node.innerHTML = attrs[k];
-        else if (k === 'text') node.textContent = attrs[k];
-        else if (k.slice(0, 2) === 'on' && typeof attrs[k] === 'function') node.addEventListener(k.slice(2), attrs[k]);
+        if (k === "class") node.className = attrs[k];
+        else if (k === "html") node.innerHTML = attrs[k];
+        else if (k === "text") node.textContent = attrs[k];
+        else if (k.slice(0, 2) === "on" && typeof attrs[k] === "function")
+          node.addEventListener(k.slice(2), attrs[k]);
         else if (attrs[k] != null) node.setAttribute(k, attrs[k]);
       });
     }
     (children || []).forEach((c) => {
       if (c == null) return;
-      node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
     });
     return node;
   }
   function esc(str) {
-    return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return String(str).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
   }
 
   /* ---- SVG charts ------------------------------------------------------ */
@@ -86,11 +107,16 @@
         const y = pad + (h - pad * 2) * (1 - (v - min) / range);
         return [x, y];
       });
-      const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      const d = pts
+        .map(
+          (p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1),
+        )
+        .join(" ");
       const up = series[series.length - 1] >= series[0];
-      const color = opts.color || (up ? 'var(--up)' : 'var(--down)');
+      const color = opts.color || (up ? "var(--up)" : "var(--down)");
       const areaD = d + ` L ${w - pad} ${h - pad} L ${pad} ${h - pad} Z`;
-      const gid = 'sg' + Math.floor((min + max + series.length) * 1000).toString(36);
+      const gid =
+        "sg" + Math.floor((min + max + series.length) * 1000).toString(36);
       return (
         `<svg class="sparkline" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true">` +
         `<defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1">` +
@@ -110,7 +136,8 @@
       const v = Math.max(-1, Math.min(1, value));
       const barW = Math.abs(v) * (w / 2 - 1);
       const x = v >= 0 ? mid : mid - barW;
-      const color = v > 0.05 ? 'var(--up)' : v < -0.05 ? 'var(--down)' : 'var(--muted)';
+      const color =
+        v > 0.05 ? "var(--up)" : v < -0.05 ? "var(--down)" : "var(--muted)";
       return (
         `<svg class="meter" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">` +
         `<rect x="0" y="${h / 2 - 1}" width="${w}" height="2" rx="1" fill="var(--line)"/>` +
@@ -122,7 +149,11 @@
     // Semicircular gauge for the sentiment score (-1..1).
     gauge(value, opts) {
       opts = opts || {};
-      const w = 220, h = 130, cx = w / 2, cy = 118, r = 92;
+      const w = 220,
+        h = 130,
+        cx = w / 2,
+        cy = 118,
+        r = 92;
       const v = Math.max(-1, Math.min(1, value));
       const angle = Math.PI * (1 - (v + 1) / 2); // 1 -> 0rad (right), -1 -> PI (left)... invert below
       // Map -1..1 to 180..0 degrees so needle sweeps left(fear)->right(greed).
@@ -132,15 +163,17 @@
       function arc(from, to, color) {
         const a0 = Math.PI - ((from + 1) / 2) * Math.PI;
         const a1 = Math.PI - ((to + 1) / 2) * Math.PI;
-        const x0 = cx + Math.cos(a0) * r, y0 = cy - Math.sin(a0) * r;
-        const x1 = cx + Math.cos(a1) * r, y1 = cy - Math.sin(a1) * r;
+        const x0 = cx + Math.cos(a0) * r,
+          y0 = cy - Math.sin(a0) * r;
+        const x1 = cx + Math.cos(a1) * r,
+          y1 = cy - Math.sin(a1) * r;
         return `<path d="M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round"/>`;
       }
       return (
         `<svg class="gauge" viewBox="0 0 ${w} ${h}" width="100%" height="${h}" aria-hidden="true">` +
-        arc(-1, -0.33, 'var(--down)') +
-        arc(-0.33, 0.33, 'var(--warn)') +
-        arc(0.33, 1, 'var(--up)') +
+        arc(-1, -0.33, "var(--down)") +
+        arc(-0.33, 0.33, "var(--warn)") +
+        arc(0.33, 1, "var(--up)") +
         `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>` +
         `<circle cx="${cx}" cy="${cy}" r="6" fill="var(--text)"/>` +
         `</svg>`
@@ -148,7 +181,10 @@
     },
     donut(segments, opts) {
       opts = opts || {};
-      const size = opts.size || 120, r = size / 2 - 8, cx = size / 2, cy = size / 2;
+      const size = opts.size || 120,
+        r = size / 2 - 8,
+        cx = size / 2,
+        cy = size / 2;
       const total = segments.reduce((a, s) => a + s.value, 0) || 1;
       const circ = 2 * Math.PI * r;
       let offset = 0;
@@ -160,8 +196,8 @@
           offset += dash;
           return seg;
         })
-        .join('');
-      return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">${rings}<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" class="donut-label">${esc(opts.center || '')}</text></svg>`;
+        .join("");
+      return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">${rings}<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" class="donut-label">${esc(opts.center || "")}</text></svg>`;
     },
   };
 
@@ -189,4 +225,4 @@
   }
 
   MP.utils = { fmt, el, esc, svg, makeStore };
-})(typeof window !== 'undefined' ? window : this);
+})(typeof window !== "undefined" ? window : this);
