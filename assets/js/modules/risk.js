@@ -1,4 +1,5 @@
-/* Risk Radar — names carrying elevated risk, with human-readable flags. */
+/* Risk Radar — stocks flagged by transparent risk signals, with the flags that
+ * fired. It describes; it never says what to sell or avoid (no picks, CLAUDE.md). */
 (function (global) {
   "use strict";
   const MP = global.MP;
@@ -9,7 +10,7 @@
     title: "Risk Radar",
     icon: "⚠️",
     subtitle:
-      "Where the fragility sits — high beta, stretched valuations, negative flow and sharp drawdowns.",
+      "Stocks flagged by these signals: beta, P/E, today's move and news sentiment. Each signal adds points to a risk level (High is 3 or more, Moderate 2, Low 1). Illustrative mock data; not picks or advice.",
     render(root, ctx) {
       const risks = MP.data.risks();
       const high = risks.filter((r) => r.level >= 3);
@@ -19,7 +20,7 @@
       const tiles = el("div", { class: "grid cols-3" }, [
         countTile("High risk", high.length, "var(--down)"),
         countTile("Moderate", med.length, "var(--warn)"),
-        countTile("Watch", low.length, "var(--muted-2)"),
+        countTile("Low", low.length, "var(--muted-2)"),
       ]);
       root.appendChild(tiles);
 
@@ -88,7 +89,7 @@
         ? ["High", "var(--down)", "var(--down-soft)"]
         : level === 2
           ? ["Moderate", "var(--warn)", "rgba(245,183,61,0.15)"]
-          : ["Watch", "var(--muted)", "var(--panel-2)"];
+          : ["Low", "var(--muted)", "var(--panel-2)"];
     return el("span", {
       class: "pill",
       style: "background:" + map[2] + ";color:" + map[1],

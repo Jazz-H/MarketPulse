@@ -18,21 +18,21 @@ the data layer is designed to be swapped for a live provider later (see
 
 ## Modules
 
-| #   | Module                   | What it does                                                                |
-| --- | ------------------------ | --------------------------------------------------------------------------- |
-| 1   | **Executive Summary**    | Auto-narrated briefing: headline, sentiment, breadth, top movers, headlines |
-| 2   | **Market Overview**      | Indices, rates & commodities, cap-weighted sector heatmap, breadth donut    |
-| 3   | **Top Stocks**           | Full universe in a sortable, sector-filterable table                        |
-| 4   | **Magnificent 7**        | The mega-cap complex — weights, P/E, trend sparklines                       |
-| 5   | **Theme Investing**      | Curated baskets (AI, semis, cloud, energy…) with member breakdowns          |
-| 6   | **News Skimmer**         | Sentiment-tagged headline feed, filterable by tone and ticker               |
-| 7   | **Sentiment Engine**     | Fear/greed gauge blended from news, breadth and volatility                  |
-| 8   | **Opportunity Radar**    | Stocks ranked by momentum + value + sentiment signals; describes, no picks  |
-| 9   | **Risk Radar**           | Elevated-risk names flagged with human-readable reasons                     |
-| 10  | **Relationship Mapping** | Correlation web across the leaders; tightest pairs                          |
-| 11  | **Watchlist**            | A persistent, editable set of tracked tickers (saved in-browser)            |
-| 12  | **Portfolio Simulator**  | Paper portfolio with P&L, allocation donut and buy/sell trading             |
-| 13  | **AI Assistant**         | Rule-based analyst over the dataset, offline; never gives buy/sell picks    |
+| #   | Module                   | What it does                                                                   |
+| --- | ------------------------ | ------------------------------------------------------------------------------ |
+| 1   | **Executive Summary**    | Auto-narrated briefing: headline, sentiment, breadth, top movers, headlines    |
+| 2   | **Market Overview**      | Indices, rates & commodities, cap-weighted sector heatmap, breadth donut       |
+| 3   | **Top Stocks**           | Full universe in a sortable, sector-filterable table                           |
+| 4   | **Magnificent 7**        | The mega-cap complex — weights, P/E, trend sparklines                          |
+| 5   | **Theme Investing**      | Curated baskets (AI, semis, cloud, energy…) with member breakdowns             |
+| 6   | **News Skimmer**         | Sentiment-tagged headline feed, filterable by tone and ticker                  |
+| 7   | **Sentiment Engine**     | Fear/greed gauge blended from news, breadth and volatility                     |
+| 8   | **Opportunity Radar**    | Stocks ranked by momentum + value + sentiment signals; describes, no picks     |
+| 9   | **Risk Radar**           | Stocks flagged by beta, P/E, move and sentiment signals; describes, no picks   |
+| 10  | **Relationship Mapping** | Correlation web across the leaders; tightest pairs                             |
+| 11  | **Watchlist**            | A persistent, editable set of tracked tickers (saved in-browser)               |
+| 12  | **Portfolio Simulator**  | Paper portfolio with P&L, allocation donut and buy/sell trading                |
+| 13  | **AI Assistant**         | Rule-based analyst over the dataset, offline; never gives buy/sell/avoid picks |
 
 Extras: global ticker search, a shared stock **detail drawer**, a light/dark
 theme toggle, an index **ticker tape**, and a fully responsive layout.
@@ -71,6 +71,7 @@ pre-commit hook that runs lint-staged 17.6.3 to format the files you stage.
 npm ci                 # once per clone (Node 22): installs the tools and turns the hook on
 npm run format:check   # what's left unformatted
 npm run format         # format the whole repo
+npm test               # Assistant smoke: every suggestion chip answers, no picks
 ```
 
 Use `npm ci`, not `npm install` (which can rewrite `package-lock.json`). `.gitattributes`

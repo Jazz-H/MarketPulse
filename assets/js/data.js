@@ -873,32 +873,33 @@
       .slice(0, 8);
   }
 
-  // Risk radar: surface elevated-risk names with human-readable flags.
+  // Risk radar: each signal adds points to a stock's risk level; the flags
+  // say which signals fired, in plain words (they describe, never advise).
   function risks() {
     return STOCKS.map((s) => {
       const flags = [];
       let level = 0;
       if (s.beta >= 1.6) {
-        flags.push("High beta / volatility");
+        flags.push("Beta 1.6 or higher");
         level += 2;
       } else if (s.beta >= 1.25) {
-        flags.push("Above-market beta");
+        flags.push("Beta 1.25 to 1.6");
         level += 1;
       }
       if (s.pe === 0) {
         flags.push("No positive earnings (P/E n/a)");
         level += 2;
       } else if (s.pe > 55) {
-        flags.push("Stretched valuation");
+        flags.push("P/E over 55");
         level += 1;
       }
       if (s.changePct <= -1.5) {
-        flags.push("Sharp session drawdown");
+        flags.push("Down 1.5% or more today");
         level += 1;
       }
       const st = tickerSentiment().find((t) => t.symbol === s.symbol);
       if (st && st.score <= -0.4) {
-        flags.push("Negative news flow");
+        flags.push("News sentiment −0.4 or lower");
         level += 1;
       }
       return {
