@@ -12,7 +12,8 @@ no broker); demo figures passed off as real (mock data stays labelled "not inves
 global); GitHub Pages from `main`'s root; offline mock data, no API keys; her state only in this browser's
 `localStorage`.
 
-Layout: By-Feature (four Areas: Overview, Markets, Intelligence, My Desk; files not moved yet, see `GLOSSARY.md`)
+Layout: By-Feature (four Areas: Overview, Markets, Intelligence, My Desk, one folder each under `assets/js/features/`;
+the Provider, helpers and shell in `assets/js/shared/`; see `GLOSSARY.md`)
 
 ## Formatting
 

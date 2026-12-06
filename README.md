@@ -89,10 +89,15 @@ marketpulse/
 ├── assets/
 │   ├── css/styles.css         # Design system (light + dark) and layout
 │   └── js/
-│       ├── data.js            # Data layer: mock datasets + provider abstraction
-│       ├── utils.js           # Formatting, SVG charts (sparkline/gauge/donut/meter), store
-│       ├── app.js             # Module registry, router, tape, search, detail drawer
-│       └── modules/           # One file per dashboard module (13)
+│       ├── shared/
+│       │   ├── data.js        # Data layer: mock datasets + provider abstraction
+│       │   ├── utils.js       # Formatting, SVG charts (sparkline/gauge/donut/meter), store
+│       │   └── app.js         # Module registry, router, tape, search, detail drawer
+│       └── features/          # One folder per Area, one file per dashboard module (13)
+│           ├── overview/      # summary, overview
+│           ├── markets/       # stocks, mag7, themes
+│           ├── intelligence/  # news, sentiment, opportunity, risk, relationships
+│           └── my-desk/       # watchlist, portfolio, assistant
 ├── docs/
 │   ├── PROJECT_BLUEPRINT.md   # Original requirements + build notes
 │   └── agents/                # How coding agents use issues, labels and domain docs
